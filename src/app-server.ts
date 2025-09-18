@@ -9,12 +9,11 @@ import morgan from "morgan";
 export default class AppServer {
   private app: Application;
   private router: Router;
-  private environment: string;
-  private port: number;
 
-  constructor() {
-    this.environment = process.env.NODE_ENV || "development";
-    this.port = Number(process.env.PORT) || 3000;
+  constructor(
+    private environment: string,
+    private port: number,
+  ) {
     this.app = express();
     this.router = express.Router();
     this.setupMiddlewares();
