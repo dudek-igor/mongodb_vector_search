@@ -3,7 +3,9 @@ import { connect, set } from "mongoose";
 import { environment } from "~/config/environment.config.js";
 
 export const connectToDatabase = async () => {
-  const options = {};
+  const options = {
+    dbName: "sample_mflix",
+  };
 
   if (environment.NODE_ENV !== "production") set("debug", true);
 
