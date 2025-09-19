@@ -1,16 +1,13 @@
-import express, {
-  type Application,
-  type Request,
-  type Response,
-} from "express";
+import express, { type Application } from "express";
 import morgan from "morgan";
 
 import { connectToDatabase } from "~/database/mongo-database.js";
-// import VectorRouter from "~/modules/vector/vector.router.js";
+import { ErrorMiddleware } from "~/middlewares/error.middleware.js";
+import MoviesRouter from "~/modules/movies/movies.router.js";
 
 export default class AppServer {
   private app: Application;
-  // private routes = [new VectorRouter()];
+  private routes = [new MoviesRouter()];
 
   constructor(
     private environment: string,
@@ -19,8 +16,8 @@ export default class AppServer {
     this.app = express();
     this.setupDatabase();
     this.setupMiddlewares();
-    // this.initializeRoutes();
-    this.handleRootRequest();
+    this.initializeRoutes();
+    this.initializeErrorHandling();
   }
 
   private async setupDatabase() {
@@ -42,15 +39,13 @@ export default class AppServer {
 
   private initializeRoutes(): void {
     for (const route of this.routes) {
-      this.app.use(route.path, route.router);
+      this.app.use("/", route.router);
     }
   }
 
-  private handleRootRequest = (): void => {
-    this.app.get("/", (_: Request, response: Response) => {
-      response.send("Welcome to the Ankork task");
-    });
-  };
+  private initializeErrorHandling() {
+    this.app.use(ErrorMiddleware);
+  }
 
   public bootstrap(): void {
     this.app.listen(this.port, () => {
