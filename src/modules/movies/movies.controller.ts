@@ -1,8 +1,11 @@
 import { type NextFunction, type Request, type Response } from "express";
 
 import type { SearchMoviesViaVectorRequest } from "./movies.dto.js";
+import MoviesService from "./movies.service.js";
 
 export default class MoviesController {
+  private moviesService = new MoviesService();
+
   public searchMoviesViaVector = async (
     request: Request,
     response: Response,
@@ -11,14 +14,11 @@ export default class MoviesController {
     try {
       const { vector }: SearchMoviesViaVectorRequest = request.body;
 
-      console.log("Received vector with length:", vector.length);
+      const data = await this.moviesService.similaritySearch(vector);
 
       response.status(200).json({
         success: true,
-        data: {
-          vectorLength: vector.length,
-          message: "Vector processed successfully",
-        },
+        data,
       });
     } catch (error) {
       next(error);
